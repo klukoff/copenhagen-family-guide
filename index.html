@@ -31,6 +31,7 @@
   .photo{display:block;height:122px;border-radius:8px;background-size:cover;background-position:center;position:relative;text-decoration:none;border:1px solid var(--line);overflow:hidden}
   .photo .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .cam{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .imgtag{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:#2d2a26;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.02em;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .leaflet-tooltip.auto-lbl{display:none;background:#fff;border:1px solid #d9d2c6;color:#2d2a26;font-weight:600;font-size:11px;padding:2px 6px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.18);white-space:nowrap}
   .leaflet-tooltip.auto-lbl::before{display:none}
   #map.labels-on .leaflet-tooltip.auto-lbl{display:block}
@@ -149,13 +150,51 @@ const PRI = {must:["Must-do","b-must"], high:["High","b-high"], option:["Optiona
 function maps(q){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+", Copenhagen");}
 function photos(name){return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(name+" Copenhagen");}
 const IMG = {
-  "Tivoli Gardens":"https://commons.wikimedia.org/wiki/Special:FilePath/Tivoli%20Gardens%20-%20entrance.jpg?width=640",
-  "Copenhagen Zoo":"https://commons.wikimedia.org/wiki/Special:FilePath/Copenhagen%20Zoo%20Tower%20(1106238343).jpg?width=640",
-  "Nationalmuseet (National Museum)":"https://commons.wikimedia.org/wiki/Special:FilePath/Nationalmuseet%20-%20main%20entrance.jpg?width=640",
-  "Experimentarium":"https://commons.wikimedia.org/wiki/Special:FilePath/Experimentarium,%20Hellerup.jpg?width=640",
-  "Designmuseum Danmark":"https://commons.wikimedia.org/wiki/Special:FilePath/Designmuseum%20Danmark%20-%20PH%20lamp.jpg?width=640",
-  "Frilandsmuseet (Open Air Museum)":"https://commons.wikimedia.org/wiki/Special:FilePath/Farmer%20House%20at%20Frilands%20Museum.JPG?width=640",
-  "Dyrehaven deer park + Bakken":"https://commons.wikimedia.org/wiki/Special:FilePath/Dyrehavsbakken.jpg?width=640"
+  "Home base · Week 1 (Nørrebro)":"https://commons.wikimedia.org/wiki/Special:FilePath/Copenhagen_is_my_favourite_place._This_is_N%C3%B8rrebro_and_Superkilen_%28explore%29_-_Flickr_-_Maria_Eklind.jpg?width=800",
+  "Home base · Weeks 2–3 (Central Station)":"https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%B8benhavns_Hovedbaneg%C3%A5rd_-_Copenhagen_Central_Station_%2837896979131%29.jpg?width=800",
+  "Tivoli Gardens":"https://commons.wikimedia.org/wiki/Special:FilePath/Tivoli_Gardens_4.jpg?width=800",
+  "Copenhagen Zoo":"https://commons.wikimedia.org/wiki/Special:FilePath/Copenhagen_Zoo_Tower_and_camel.jpg?width=800",
+  "Reffen street food market":"https://commons.wikimedia.org/wiki/Special:FilePath/Reffen_Copenhagen_Street_Food_Market_%285%29.jpg?width=800",
+  "Nationalmuseet (National Museum)":"https://commons.wikimedia.org/wiki/Special:FilePath/Nationalmuseet%20-%20main%20entrance.jpg?width=800",
+  "Danish Architecture Center (DAC / BLOX)":"https://commons.wikimedia.org/wiki/Special:FilePath/BLOX_the_Building_Danish_Architecture_Center.jpg?width=800",
+  "Copenhagen Contemporary":"https://commons.wikimedia.org/wiki/Special:FilePath/Copenhagen_Contemporary_Refshale%C3%B8en.jpg?width=800",
+  "Louisiana Museum of Modern Art":"https://commons.wikimedia.org/wiki/Special:FilePath/Outside_Louisiana_Museum_of_Modern_Art.jpg?width=800",
+  "Natural History Museum of Denmark":"https://commons.wikimedia.org/wiki/Special:FilePath/Statens_Naturhistoriske_Museum_2015.jpg?width=800",
+  "Experimentarium":"https://commons.wikimedia.org/wiki/Special:FilePath/Experimentarium%2C%20Hellerup.jpg?width=800",
+  "Designmuseum Danmark":"https://commons.wikimedia.org/wiki/Special:FilePath/Designmuseum_Danmark.jpg?width=800",
+  "Tower Playground (Tårnlegepladsen), Fælledparken":"https://commons.wikimedia.org/wiki/Special:FilePath/Trafiklegepladsen_F%C3%A6lledparken_01.jpg?width=800",
+  "Bondegården farm playground, Remiseparken":"https://commons.wikimedia.org/wiki/Special:FilePath/City%20petting%20farm.jpg?width=800",
+  "GoBoat (rent a solar picnic boat)":"https://commons.wikimedia.org/wiki/Special:FilePath/GoBoat%2C_Islands_Brygge_02.jpg?width=800",
+  "Islands Brygge Harbour Bath":"https://commons.wikimedia.org/wiki/Special:FilePath/Harbour_Bath%2C_Islands_Brygge.jpg?width=800",
+  "Frilandsmuseet (Open Air Museum)":"https://commons.wikimedia.org/wiki/Special:FilePath/Frilandsmuseet%2C_2014-03-15%2C_skr%C3%A5t_fra_h%C3%B8jre.jpg?width=800",
+  "Dyrehaven deer park + Bakken":"https://commons.wikimedia.org/wiki/Special:FilePath/Dyrehaven_-_Klampenborg_Port_%281%29.jpg?width=800",
+  "CopenHill (Amager Bakke)":"https://commons.wikimedia.org/wiki/Special:FilePath/Copenhill%206.jpg?width=800",
+  "Sauna Club Sydhavn":"https://commons.wikimedia.org/wiki/Special:FilePath/Sluseholmen_canal_scene_2.jpg?width=800",
+  "Tilda og Karl (Nørrebro)":"https://commons.wikimedia.org/wiki/Special:FilePath/J%C3%A6gersborggade%20%28N%C3%B8rrebro%29.jpg?width=800",
+  "Hooked (Nørrebro)":"https://commons.wikimedia.org/wiki/Special:FilePath/Fish_and_chips_at_Sainsbury%27s_Low_Hall%2C_Chingford%2C_London.jpg?width=800",
+  "Oysters & Grill (Nørrebro)":"https://commons.wikimedia.org/wiki/Special:FilePath/Oysters_served_on_ice%2C_with_lemon_and_parsley.jpg?width=800",
+  "Ole & Steen / Lagkagehuset by the Lakes":"https://commons.wikimedia.org/wiki/Special:FilePath/Cityscape_and_skyline_by_the_Copenhagen_Lakes%2C_Denmark_-_%2836018109956%29.jpg?width=800",
+  "Cofoco (Vesterbro)":"https://commons.wikimedia.org/wiki/Special:FilePath/S%C3%B8nder%20Boulevard%2001.jpg?width=800",
+  "Les Trois Cochons (Værnedamsvej)":"https://commons.wikimedia.org/wiki/Special:FilePath/V%C3%A6rnedamsvej.JPG?width=800",
+  "Fiskebaren (Kødbyen)":"https://commons.wikimedia.org/wiki/Special:FilePath/Copenhagen%2C%20K%C3%B8dbyen%20by%20night%2C%20September%202022.jpg?width=800",
+  "Sanchez (Istedgade)":"https://commons.wikimedia.org/wiki/Special:FilePath/001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg?width=800",
+  "Mangia (Vesterbro)":"https://commons.wikimedia.org/wiki/Special:FilePath/Pasta%20primavera.jpg?width=800"
+};
+// Small caption shown when a card's photo is the neighborhood or dish, not the venue itself
+const IMGTAG = {
+  "Home base · Week 1 (Nørrebro)":"Superkilen",
+  "Tower Playground (Tårnlegepladsen), Fælledparken":"Fælledparken",
+  "Bondegården farm playground, Remiseparken":"Petting farm",
+  "Sauna Club Sydhavn":"Sydhavn",
+  "Tilda og Karl (Nørrebro)":"Nørrebro",
+  "Hooked (Nørrebro)":"Fish & chips",
+  "Oysters & Grill (Nørrebro)":"Oysters",
+  "Ole & Steen / Lagkagehuset by the Lakes":"The Lakes",
+  "Cofoco (Vesterbro)":"Vesterbro",
+  "Les Trois Cochons (Værnedamsvej)":"Værnedamsvej",
+  "Fiskebaren (Kødbyen)":"Kødbyen",
+  "Sanchez (Istedgade)":"Tacos",
+  "Mangia (Vesterbro)":"Pasta"
 };
 
 const PLACES = [
@@ -360,9 +399,10 @@ function render(){
       c.className='card'; c.style.borderLeftColor=CAT[p.cat].color;
       const pr=PRI[p.pri];
       const img=IMG[p.name];
+      const tag=IMGTAG[p.name];
       const photoHref=photos(p.name.replace(/ \(.*?\)/,''));
       c.innerHTML =
-        '<a class="photo" href="'+photoHref+'" target="_blank" rel="noopener" style="background:linear-gradient(135deg,'+CAT[p.cat].color+'33,'+CAT[p.cat].color+'bb)">'+(img?'<img class="ph" src="'+img+'" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">':'')+'<span class="cam">📷 See photos</span></a>'+
+        '<a class="photo" href="'+photoHref+'" target="_blank" rel="noopener" style="background:linear-gradient(135deg,'+CAT[p.cat].color+'33,'+CAT[p.cat].color+'bb)">'+(img?'<img class="ph" src="'+img+'" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">':'')+(tag?'<span class="imgtag">'+tag+'</span>':'')+'<span class="cam">📷 See photos</span></a>'+
         '<div class="row"><h3>'+p.name+'</h3></div>'+
         '<div class="row">'+(p.onlist?'<span class="badge b-list">★ On your list</span>':'')+'<span class="badge '+pr[1]+'">'+pr[0]+'</span><span class="chip">'+p.area+'</span></div>'+
         '<p class="blurb">'+p.blurb+'</p>'+
