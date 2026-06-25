@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Copenhagen Family Guide · July 19 – Aug 9, 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<style>
+  :root{
+    --bg:#faf7f2; --ink:#2d2a26; --muted:#6f685e; --line:#e7e0d6;
+    --red:#c1442e; --museum:#6c5ce7; --attraction:#e67e22; --playground:#27ae60;
+    --unique:#2980b9; --food:#c0392b; --base:#111;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.5}
+  header{padding:28px 22px 18px;max-width:1180px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+  .bases{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+  .base-chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .base-chip b{color:var(--red)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px 60px}
+  #map{height:440px;border-radius:14px;border:1px solid var(--line);margin:6px 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+  .filter{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:7px 13px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .filter[aria-pressed="false"]{opacity:.42}
+  .toggle{cursor:pointer;border:1px solid #e0c873;background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .toggle.on{background:#fbeec3}
+  .photo{display:block;height:122px;border-radius:8px;background-size:cover;background-position:center;position:relative;text-decoration:none;border:1px solid var(--line);overflow:hidden}
+  .photo .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cam{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .leaflet-tooltip.auto-lbl{display:none;background:#fff;border:1px solid #d9d2c6;color:#2d2a26;font-weight:600;font-size:11px;padding:2px 6px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.18);white-space:nowrap}
+  .leaflet-tooltip.auto-lbl::before{display:none}
+  #map.labels-on .leaflet-tooltip.auto-lbl{display:block}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .legend-note{font-size:12.5px;color:var(--muted);margin:-6px 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-left-width:5px;border-radius:12px;
+    padding:14px 15px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+  .card h3{margin:0;font-size:16.5px;letter-spacing:-.01em}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;text-transform:uppercase;letter-spacing:.03em}
+  .b-must{background:#fdeceа;background:#fbe4df;color:#b3331e}
+  .b-high{background:#fdf0d8;color:#a96a10}
+  .b-option{background:#eee9e1;color:#7a7264}
+  .b-list{background:#f6e2a8;color:#7d6310}
+  .chip{font-size:11.5px;color:var(--muted);background:#f4efe7;border-radius:6px;padding:2px 7px}
+  .blurb{font-size:13.5px;color:#43403a;margin:0}
+  .kid{font-size:12.5px;color:#43403a;background:#f7f3ec;border-radius:8px;padding:7px 9px;margin:0}
+  .kid b{color:var(--red)}
+  .links{display:flex;gap:14px;margin-top:2px;font-size:13px}
+  .links a{color:var(--red);text-decoration:none;font-weight:600}
+  .links a:hover{text-decoration:underline}
+  .section-title{grid-column:1/-1;font-size:13px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--muted);margin:18px 0 2px;font-weight:700}
+  .note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:22px 0;font-size:14px}
+  .note h2{margin:0 0 8px;font-size:16px;color:var(--red)}
+  .note ul{margin:6px 0 0;padding-left:18px}
+  .note li{margin:4px 0}
+  footer{max-width:1180px;margin:0 auto;padding:0 22px 50px;color:var(--muted);font-size:12px}
+  .leaflet-popup-content{font-size:13px;line-height:1.4}
+  .leaflet-popup-content a{color:var(--red);font-weight:600}
+  .leaflet-popup-content b{font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Copenhagen with Saya & Enzo</h1>
+  <p class="sub">Family guide and map · July 19 – August 9, 2026 · ages 5 (princess phase) and 3 (animals + dinosaurs)</p>
+  <div class="bases">
+    <span class="base-chip">★ <b>Week 1:</b> Nørrebro</span>
+    <span class="base-chip">★ <b>Weeks 2–3:</b> next to Central Station</span>
+    <span class="base-chip">Tip: most spots reachable by metro or e-cargo bike</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="map"></div>
+
+  <div class="controls" id="filters"></div>
+  <p class="legend-note">Tap a filter to show or hide a category. Tap any card's “Open in Maps” for live directions. Restaurant pins are approximate, so the Maps link is the source of truth.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="note">
+    <h2>Are restaurant reservations refundable?</h2>
+    <p style="margin:0 0 6px">Short answer: usually yes, with no money down. Most Copenhagen restaurants book through DinnerBooking or OpenTable, which take no card and charge nothing if you cancel in time (typically up to a few hours before). Just cancel through the confirmation email or app so you do not become a no-show.</p>
+    <ul>
+      <li><b>Casual and mid-range places:</b> free to cancel, no card required. Courtesy cutoff is usually same-day, a few hours ahead.</li>
+      <li><b>Tasting-menu and high-end places:</b> often prepaid and non-refundable. Noma, for example, requires cancellation at least 14 days ahead or the prepayment is lost.</li>
+      <li><b>Rule of thumb:</b> read the policy line shown at booking. If it asks for a card, treat it as non-refundable inside the stated window.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <h2>Getting around and finding more</h2>
+    <ul>
+      <li><b>Metro:</b> fast, driverless, runs all night. Easiest with two little ones plus a stroller.</li>
+      <li><b>E-cargo bike:</b> Sarah's top tip. Rent one for the Nørrebro week to reach playgrounds, Reffen, and the Lakes with kids up front.</li>
+      <li><b>Playground finder:</b> <a href="https://legeplads.kk.dk/" target="_blank" rel="noopener">legeplads.kk.dk</a> maps every city playground; summer activities post by late June.</li>
+      <li><b>Kids' events calendar:</b> <a href="https://bornibyen.dk/koebenhavn" target="_blank" rel="noopener">bornibyen.dk/koebenhavn</a> (use Google Translate) lists what's on near your dates.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <h2>Book ahead (beyond restaurants)</h2>
+    <ul>
+      <li><b>Zoo panda-window table:</b> Sarah's hack books out, so reserve as soon as you set a date.</li>
+      <li><b>GoBoat:</b> grab a summer slot in advance.</li>
+      <li><b>Louisiana:</b> buy timed tickets and go early, before the midday crowds.</li>
+      <li><b>Canal tour:</b> book about 2 days ahead in July and August (busiest Fri to Sun).</li>
+      <li><b>Tivoli:</b> buy ride wristbands online, and check the Friday "Fredagsrock" concert if you want one.</li>
+      <li><b>E-cargo bike:</b> reserve early for the Nørrebro week.</li>
+      <li><b>CopenHill and Sauna Club Sydhavn:</b> book climbing, skiing, or a sauna session or day ticket ahead.</li>
+    </ul>
+    <p style="margin:8px 0 0;color:#6f685e;font-size:13px">No booking needed: metro and regional trains, Nationalmuseet, DAC, Experimentarium, Designmuseum, playgrounds, Reffen, harbour bath, Bakken, and Dyrehaven. Frilandsmuseet is free but check open days. Confirm the Natural History Museum isn't mid-renovation.</p>
+  </div>
+
+  <div class="note">
+    <h2>Tourist passes</h2>
+    <p style="margin:0 0 6px"><b>Pick:</b> skip an all-trip pass. Buy two 72-hour Copenhagen Card DISCOVER cards (one per adult) for a single concentrated sightseeing block. Each adult brings two kids aged 3 to 11 free, and ages 0 to 2 are free, so two adult cards cover all four of you.</p>
+    <ul>
+      <li><b>Covers:</b> all-zone transit (including the train to Louisiana in Humlebæk, Klampenborg for Dyrehaven, and the airport) plus entry to Tivoli, the Zoo, Louisiana, Rosenborg, and 80+ sites.</li>
+      <li><b>Why not 3 weeks:</b> the clock runs continuously, and most of your days are free playgrounds, Reffen, swims, and the free Nationalmuseet.</li>
+      <li><b>Gotchas:</b> Tivoli rides cost extra (wristbands), Den Blå Planet dropped off the card, and GoBoat, CopenHill, and the Zoo panda restaurant aren't card attractions. Add the kids' cards at purchase, and note the clock starts at first scan.</li>
+      <li><b>Off-card days:</b> kids under 12 ride free with a paying adult, so use the DOT Tickets app or a Rejsekort.</li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  Sources: Sarah Kramer (local friend) · Visit Copenhagen · VisitDenmark · Danish Architecture Center · Louisiana · Tivoli · Copenhagen Zoo · Reffen · Cofoco · Your Denmark Guide · Monstrum. Built June 24, 2026. Verify hours and any summer renovation closures on each venue's site before you go.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const CAT = {
+  base:       {label:"Home base",   color:"#111111"},
+  attraction: {label:"Big hitters", color:"#e67e22"},
+  museum:     {label:"Museums",     color:"#6c5ce7"},
+  playground: {label:"Playgrounds", color:"#27ae60"},
+  unique:     {label:"Unique CPH",  color:"#2980b9"},
+  food:       {label:"Eat",         color:"#c0392b"}
+};
+const PRI = {must:["Must-do","b-must"], high:["High","b-high"], option:["Optional","b-option"]};
+
+function maps(q){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+", Copenhagen");}
+function photos(name){return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(name+" Copenhagen");}
+const IMG = {
+  "Tivoli Gardens":"https://commons.wikimedia.org/wiki/Special:FilePath/Tivoli%20Gardens%20-%20entrance.jpg?width=640",
+  "Copenhagen Zoo":"https://commons.wikimedia.org/wiki/Special:FilePath/Copenhagen%20Zoo%20Tower%20(1106238343).jpg?width=640",
+  "Nationalmuseet (National Museum)":"https://commons.wikimedia.org/wiki/Special:FilePath/Nationalmuseet%20-%20main%20entrance.jpg?width=640",
+  "Experimentarium":"https://commons.wikimedia.org/wiki/Special:FilePath/Experimentarium,%20Hellerup.jpg?width=640",
+  "Designmuseum Danmark":"https://commons.wikimedia.org/wiki/Special:FilePath/Designmuseum%20Danmark%20-%20PH%20lamp.jpg?width=640",
+  "Frilandsmuseet (Open Air Museum)":"https://commons.wikimedia.org/wiki/Special:FilePath/Farmer%20House%20at%20Frilands%20Museum.JPG?width=640",
+  "Dyrehaven deer park + Bakken":"https://commons.wikimedia.org/wiki/Special:FilePath/Dyrehavsbakken.jpg?width=640"
+};
+
+const PLACES = [
+  // HOME BASES
+  {cat:"base", pri:"must", name:"Home base · Week 1 (Nørrebro)", lat:55.6930, lng:12.5535,
+   area:"Nørrebro", blurb:"Your first-week neighborhood. Cafes, the Lakes, Superkilen park, and cheap excellent food on the doorstep.", kid:"", site:""},
+  {cat:"base", pri:"must", name:"Home base · Weeks 2–3 (Central Station)", lat:55.6726, lng:12.5640,
+   area:"Vesterbro / Indre By", blurb:"Your last-two-weeks base, steps from Tivoli, the station, and trains for weekend day trips.", kid:"", site:""},
+
+  // BIG HITTERS
+  {cat:"attraction", pri:"must", onlist:true, name:"Tivoli Gardens", lat:55.6736, lng:12.5683,
+   area:"Next to Central Station", site:"https://www.tivoli.dk/en",
+   blurb:"Sarah: worth it and special, far cheaper than Disney and with no big character tie-ins, just the odd bear Rasmus Klump. You can buy entry without a ride pass and still enjoy the gardens, flowers, and tame peacocks.",
+   kid:"<b>For the kids:</b> gentle rides for ages 3–5. The Flying Trunk (Den Flyvende Kuffert), a slow H.C. Andersen boat ride, is the classic toddler favorite. Two minutes from your second base."},
+  {cat:"attraction", pri:"must", onlist:true, name:"Copenhagen Zoo", lat:55.6722, lng:12.5232,
+   area:"Frederiksberg", site:"https://zoo.dk/en",
+   blurb:"Sarah's panda hack: book a table at the restaurant inside the panda house and eat right at the window while the panda eats too. Baby giraffes and a baby elephant on site, goat petting, and themed playgrounds across the whole zoo.",
+   kid:"<b>For Enzo:</b> animals everywhere. Get Hansens soft-serve (soft-is) at the ice cream huts."},
+  {cat:"attraction", pri:"must", onlist:true, name:"Reffen street food market", lat:55.6924, lng:12.6108,
+   area:"Refshaleøen", site:"https://reffen.dk/",
+   blurb:"Sarah: bike out on a nice day. Huge waterfront street-food market with a sandy hangout, climbing structures for kids, bars, a small brewery, and great people-watching.",
+   kid:"<b>For both:</b> sand to dig in, room to roam, and something for every picky eater."},
+
+  // MUSEUMS
+  {cat:"museum", pri:"must", name:"Nationalmuseet (National Museum)", lat:55.6745, lng:12.5755,
+   area:"Indre By", site:"https://en.natmus.dk/",
+   blurb:"Sarah: the kids' area is incredible, with a Viking ship and a castle you climb inside plus dress-up boxes. The rest is fine for littles to roam, and the restaurant always has a kids' platter. Free entry.",
+   kid:"<b>For Saya:</b> the climb-in castle. <b>For Enzo:</b> the Viking ship."},
+  {cat:"museum", pri:"must", name:"Danish Architecture Center (DAC / BLOX)", lat:55.6709, lng:12.5778,
+   area:"Waterfront, near Central Station", site:"https://dac.dk/en/",
+   blurb:"Sarah: an absolute must. A three-story slide runs inside the museum, plus a cool outdoor playground and a kids' craft area pitched at different ages. Another tasty restaurant with kids' options.",
+   kid:"<b>For both:</b> the indoor slide is the whole trip as far as they're concerned."},
+  {cat:"museum", pri:"high", name:"Copenhagen Contemporary", lat:55.6930, lng:12.6120,
+   area:"Refshaleøen (next to Reffen)", site:"https://copenhagencontemporary.org/en/",
+   blurb:"Sarah: a kids' craft wing tied to the main exhibit, very kid-friendly. Check the current theme first. She once arrived to an 'environmental decay' show with edgy taxidermy: one son loved it, the other cried.",
+   kid:"<b>Pair it with Reffen</b> next door for an easy half day on Refshaleøen."},
+  {cat:"museum", pri:"high", name:"Louisiana Museum of Modern Art", lat:55.9696, lng:12.5429,
+   area:"Humlebæk · ~36 min train (weekend day trip)", site:"https://louisiana.dk/en/",
+   blurb:"Sarah: a whole kids' wing plus a seaside sculpture garden and a great restaurant. Special spot, but it is a full day between train and walk and gets crowded later, so go early.",
+   kid:"<b>Weekend pick:</b> art for you, sculpture park and sea for them. Train from Central Station to Humlebæk."},
+  {cat:"museum", pri:"option", name:"Natural History Museum of Denmark", lat:55.6873, lng:12.5730,
+   area:"By the Botanical Garden", site:"https://snm.ku.dk/english/",
+   blurb:"Sarah: small, charming, and doable end to end with small kids, with a chill kids' cafe. She wasn't sure if it closes for summer renovations, so check the website before going.",
+   kid:"<b>For Enzo:</b> animals and natural history in a one-hour-sized museum."},
+  {cat:"museum", pri:"must", onlist:true, name:"Experimentarium", lat:55.7290, lng:12.5790,
+   area:"Hellerup · ~15 min by train/metro", site:"https://www.experimentarium.dk/en/",
+   blurb:"A huge hands-on science center where everything is built to be touched. The Miniverse zone is designed for ages 1 to 5, so both kids get their own lab-playground to explore.",
+   kid:"<b>For both:</b> Miniverse (ages 1-5) is the whole reason to go. Perfect rainy-day backup."},
+  {cat:"museum", pri:"high", onlist:true, name:"Designmuseum Danmark", lat:55.6873, lng:12.5905,
+   area:"Frederiksstaden · near Amalienborg", site:"https://designmuseum.dk/en/",
+   blurb:"Denmark's design museum: chairs, ceramics, posters, and the famous corridor of Danish modern classics. A calm, grown-up hour or two with a pretty garden cafe.",
+   kid:"<b>Grown-up lean:</b> kids tolerate it, but it shines as adult time. Pair with an Amalienborg stroll."},
+
+  // PLAYGROUNDS
+  {cat:"playground", pri:"high", name:"Tower Playground (Tårnlegepladsen), Fælledparken", lat:55.7008, lng:12.5710,
+   area:"Østerbro, near Nørrebro · free", site:"https://www.visitcopenhagen.com/copenhagen/planning/playground-with-towers-in-faelledparken-gdk570166",
+   blurb:"One of Sarah's favorites. Five climbable mini-versions of Copenhagen's famous towers with rope bridges between them. Manned building open 10:00–15:30 for lunch and borrowing balls and sand toys.",
+   kid:"<b>For Saya:</b> castle-tower turrets for the princess phase. Walkable or a short bike from the Nørrebro base."},
+  {cat:"playground", pri:"high", name:"Bondegården farm playground, Remiseparken", lat:55.6553, lng:12.6070,
+   area:"Amager (Urbanplanen) · free", site:"https://www.urbanplanen.com/bondegarden",
+   blurb:"Sarah's other pick: a free, staffed farm playground with ponies, goats, pigs, a cow, hens, and rabbits, plus pony rides and horse-drawn cart rides. Right next door is a construction playground with a giant castle and a dragon slide.",
+   kid:"<b>Two-in-one:</b> animals for Enzo, the dragon-slide castle for Saya."},
+
+  // UNIQUE COPENHAGEN
+  {cat:"unique", pri:"must", name:"GoBoat (rent a solar picnic boat)", lat:55.6628, lng:12.5790,
+   area:"Islands Brygge · ~15 min from Central Station", site:"https://goboat.dk/en/",
+   blurb:"Rent a solar-powered boat for a couple of hours, no license or experience needed, after a 10-minute intro. Seats up to 8 around a picnic table, so bring snacks and drinks and putter around the harbor.",
+   kid:"<b>For both:</b> a boat the family captains together. A standout Copenhagen memory."},
+  {cat:"unique", pri:"high", onlist:true, name:"Islands Brygge Harbour Bath", lat:55.6640, lng:12.5800,
+   area:"Islands Brygge", site:"https://www.visitcopenhagen.com/copenhagen/planning/islands-brygge-harbour-bath-gdk475992",
+   blurb:"Swim right in the clean city harbor, with a shallow kids' pool. Daylight runs past 10pm in summer, so evening dips are easy. Pair with GoBoat, which launches alongside.",
+   kid:"<b>For both:</b> a fenced kids' pool means a low-stress city swim."},
+  {cat:"unique", pri:"high", name:"Frilandsmuseet (Open Air Museum)", lat:55.7670, lng:12.5010,
+   area:"Kongens Lyngby · ~25 min train + walk", site:"https://en.natmus.dk/museums-and-palaces/the-open-air-museum/",
+   blurb:"Historic Danish farms and homes spread across huge grounds. Kids pet rabbits, pump old wells, play shopkeeper in a miniature village, and roam original playgrounds and an old circus tent. Free entry.",
+   kid:"<b>For both:</b> farm animals plus dress-up history, all outdoors. Great weekend day trip."},
+  {cat:"unique", pri:"high", name:"Dyrehaven deer park + Bakken", lat:55.7900, lng:12.5760,
+   area:"Klampenborg · train from Central Station", site:"https://www.bakken.dk/",
+   blurb:"A free royal forest with 2,000+ free-roaming deer next to Bakken, the world's oldest amusement park, where entry is also free and you pay per ride. Easy to combine into one outing.",
+   kid:"<b>For both:</b> wild deer up close, then gentle old-school rides. Calmer and cheaper than Tivoli."},
+  {cat:"unique", pri:"high", onlist:true, name:"CopenHill (Amager Bakke)", lat:55.6913, lng:12.5910,
+   area:"Amager · half-day, no kids needed", site:"https://www.copenhill.dk/en",
+   blurb:"Walk or hike the rooftop of a working waste-to-energy plant, with a dry ski slope and one of the world's tallest outdoor climbing walls. A grown-up, only-in-Copenhagen outing.",
+   kid:"<b>Grown-up time:</b> swap off while one parent takes the kids. Book climbing or skiing ahead."},
+  {cat:"unique", pri:"high", onlist:true, name:"Sauna Club Sydhavn", lat:55.6525, lng:12.5575,
+   area:"Sydhavn · Enghave Brygge metro", site:"https://saunaclubsydhavn.dk/en/",
+   blurb:"Copenhagen's newest harbourside sauna club (opened early 2026), with gus sauna sessions and maritime views. Day tickets available without membership, reachable by metro or harbour bus.",
+   kid:"<b>Grown-up time:</b> classic sauna-and-cold-dip culture, best enjoyed child-free."},
+
+  // EAT · NØRREBRO (week 1)
+  {cat:"food", pri:"high", name:"Tilda og Karl (Nørrebro)", lat:55.6940, lng:12.5520,
+   area:"Nørrebro · family cafe", site:"",
+   blurb:"A genuine kids'-play-corner cafe with games, toys, and coloring, a real children's menu, and even baby food. Organic, made-from-scratch meals for the adults.",
+   kid:"<b>Week-1 default</b> for a relaxed lunch when the kids need to move."},
+  {cat:"food", pri:"high", name:"Hooked (Nørrebro)", lat:55.6905, lng:12.5560,
+   area:"Nørrebro · casual seafood", site:"",
+   blurb:"Easy fish and chips with a proper kids' menu. Several locations around town, one in Nørrebro.",
+   kid:"<b>Crowd-pleaser:</b> fried fish that both kids will actually eat."},
+  {cat:"food", pri:"option", name:"Oysters & Grill (Nørrebro)", lat:55.6985, lng:12.5490,
+   area:"Nørrebro · seafood + grill", site:"",
+   blurb:"Lively neighborhood spot for oysters, langoustines, steak tartare, and grills. Better for a livelier family dinner or a date night near the first base.",
+   kid:"<b>For you two:</b> a step up while still casual and kid-tolerant."},
+  {cat:"food", pri:"option", name:"Ole & Steen / Lagkagehuset by the Lakes", lat:55.6900, lng:12.5560,
+   area:"Nørrebro · bakery", site:"",
+   blurb:"Classic Danish bakery with a lakeside spot and a small toys-and-books table for toddlers. Cinnamon socials and good coffee for the walk along the Lakes.",
+   kid:"<b>Breakfast fuel</b> before a playground run."},
+
+  // EAT · CENTRAL STATION / VESTERBRO (weeks 2-3)
+  {cat:"food", pri:"high", name:"Cofoco (Vesterbro)", lat:55.6680, lng:12.5520,
+   area:"Vesterbro · near Central Station", site:"https://cofoco.dk/en/",
+   blurb:"Affordable, elegant sharing plates of seasonal Danish produce, with a good-value set family menu. The Cofoco group also runs several kid-friendly rooms nearby.",
+   kid:"<b>Weeks 2–3 pick</b> for a nicer dinner that still works with kids."},
+  {cat:"food", pri:"high", name:"Les Trois Cochons (Værnedamsvej)", lat:55.6718, lng:12.5535,
+   area:"Vesterbro · French bistro", site:"",
+   blurb:"Warm French bistro from the Cofoco people on 'little Paris' street Værnedamsvej, known for quality at a fair price. Lovely block to stroll before or after.",
+   kid:"<b>Early seating</b> works well for a family dinner out."},
+  {cat:"food", pri:"option", name:"Fiskebaren (Kødbyen)", lat:55.6678, lng:12.5610,
+   area:"Meatpacking District", site:"",
+   blurb:"Buzzy seafood spot in the Meatpacking District, fresh and informal with a rougher industrial room. Best for a louder, earlier family meal.",
+   kid:"<b>For you two:</b> great fish, fun setting, manageable with kids at off-peak times."},
+  {cat:"food", pri:"option", name:"Sanchez (Istedgade)", lat:55.6685, lng:12.5560,
+   area:"Vesterbro · Mexican", site:"",
+   blurb:"Bright Mexican kitchen blending Danish and Mexican ingredients. Tacos travel well with small eaters and the room is easygoing.",
+   kid:"<b>Tacos</b> are usually an easy yes for both kids."},
+  {cat:"food", pri:"option", name:"Mangia (Vesterbro)", lat:55.6690, lng:12.5500,
+   area:"Vesterbro · Italian", site:"",
+   blurb:"Cozy traditional Italian with handmade pasta. Pasta plus a calm room makes this a reliable family fallback near the station.",
+   kid:"<b>Pasta:</b> the universal kid order."}
+];
+
+// ---- MAP ----
+const map = L.map('map',{scrollWheelZoom:false});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19, attribution:'© OpenStreetMap'
+}).addTo(map);
+
+const markers = {};
+PLACES.forEach((p,i)=>{
+  const c = CAT[p.cat].color;
+  let m;
+  if(p.cat==="base"){
+    m = L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:
+      '<div style="font-size:22px;line-height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">★</div>',
+      iconSize:[22,22],iconAnchor:[11,11]})});
+  } else {
+    m = L.circleMarker([p.lat,p.lng],{radius:8,color:'#fff',weight:2,fillColor:c,fillOpacity:1});
+  }
+  const link = '<a href="'+maps(p.name.replace(/ \(.*?\)/,''))+'" target="_blank" rel="noopener">Open in Maps ↗</a>';
+  m.bindPopup('<b>'+p.name+'</b><br><span style="color:#6f685e">'+p.area+'</span><br>'+link);
+  m.bindTooltip(p.name.replace(/ \(.*?\)/,''),{permanent:true,direction:'top',className:'auto-lbl',offset:[0,-4]});
+  m.addTo(map);
+  markers[i]=m;
+});
+
+map.fitBounds(PLACES.map(p=>[p.lat,p.lng]),{padding:[30,30]});
+const mapEl=document.getElementById('map');
+function updateLabels(){ mapEl.classList.toggle('labels-on', map.getZoom()>=13); }
+map.on('zoomend', updateLabels);
+updateLabels();
+
+// ---- FILTERS ----
+const active = new Set(Object.keys(CAT));
+let onlyList = false;
+const fbar = document.getElementById('filters');
+const listBtn=document.createElement('button');
+listBtn.className='toggle';
+listBtn.innerHTML='<span class="dot" style="background:#e8b923"></span>★ My shortlist only';
+listBtn.onclick=()=>{ onlyList=!onlyList; listBtn.classList.toggle('on',onlyList); render(); };
+fbar.appendChild(listBtn);
+Object.entries(CAT).forEach(([key,v])=>{
+  const b=document.createElement('button');
+  b.className='filter'; b.setAttribute('aria-pressed','true');
+  b.innerHTML='<span class="dot" style="background:'+v.color+'"></span>'+v.label;
+  b.onclick=()=>{
+    if(active.has(key)){active.delete(key);b.setAttribute('aria-pressed','false');}
+    else{active.add(key);b.setAttribute('aria-pressed','true');}
+    render();
+  };
+  fbar.appendChild(b);
+});
+
+// ---- CARDS ----
+const grid=document.getElementById('grid');
+const ORDER=["attraction","museum","playground","unique","food","base"];
+function render(){
+  grid.innerHTML='';
+  // map visibility
+  PLACES.forEach((p,i)=>{
+    const show = active.has(p.cat) && (!onlyList || p.onlist || p.cat==="base");
+    if(show){ if(!map.hasLayer(markers[i])) markers[i].addTo(map); }
+    else { if(map.hasLayer(markers[i])) map.removeLayer(markers[i]); }
+  });
+  updateLabels();
+  ORDER.forEach(catKey=>{
+    if(!active.has(catKey)) return;
+    const items=PLACES.map((p,i)=>({p,i})).filter(x=>x.p.cat===catKey && (!onlyList || x.p.onlist || x.p.cat==="base"));
+    if(!items.length) return;
+    const h=document.createElement('div'); h.className='section-title';
+    h.textContent=CAT[catKey].label; grid.appendChild(h);
+    items.forEach(({p,i})=>{
+      const c=document.createElement('div');
+      c.className='card'; c.style.borderLeftColor=CAT[p.cat].color;
+      const pr=PRI[p.pri];
+      const img=IMG[p.name];
+      const photoHref=photos(p.name.replace(/ \(.*?\)/,''));
+      c.innerHTML =
+        '<a class="photo" href="'+photoHref+'" target="_blank" rel="noopener" style="background:linear-gradient(135deg,'+CAT[p.cat].color+'33,'+CAT[p.cat].color+'bb)">'+(img?'<img class="ph" src="'+img+'" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">':'')+'<span class="cam">📷 See photos</span></a>'+
+        '<div class="row"><h3>'+p.name+'</h3></div>'+
+        '<div class="row">'+(p.onlist?'<span class="badge b-list">★ On your list</span>':'')+'<span class="badge '+pr[1]+'">'+pr[0]+'</span><span class="chip">'+p.area+'</span></div>'+
+        '<p class="blurb">'+p.blurb+'</p>'+
+        (p.kid?'<p class="kid">'+p.kid+'</p>':'')+
+        '<div class="links"><a href="'+maps(p.name.replace(/ \(.*?\)/,''))+'" target="_blank" rel="noopener">Open in Maps ↗</a>'+
+        (p.site?'<a href="'+p.site+'" target="_blank" rel="noopener">Website ↗</a>':'')+
+        '<a href="'+photoHref+'" target="_blank" rel="noopener">More photos ↗</a></div>';
+      c.onclick=(e)=>{ if(e.target.closest('a'))return;
+        if(map.hasLayer(markers[i])){map.setView([p.lat,p.lng],14);markers[i].openPopup();} };
+      grid.appendChild(c);
+    });
+  });
+}
+render();
+</script>
+</body>
+</html>
